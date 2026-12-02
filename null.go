@@ -12,8 +12,7 @@ type NullCache struct {
 }
 
 func init() {
-	ctx := context.Background()
-	RegisterCache(ctx, "null", NewNullCache)
+	MustRegisterCache(context.Background(), "null", NewNullCache)
 }
 
 func NewNullCache(ctx context.Context, uri string) (Cache, error) {

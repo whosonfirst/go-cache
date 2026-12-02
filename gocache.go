@@ -5,18 +5,18 @@ package cache
 import (
 	"bytes"
 	"context"
-	gocache "github.com/patrickmn/go-cache"
-	"github.com/whosonfirst/go-ioutil"
 	"io"
 	"net/url"
 	"strconv"
 	"sync/atomic"
 	"time"
+
+	gocache "github.com/patrickmn/go-cache"
+	"github.com/whosonfirst/go-ioutil"
 )
 
 func init() {
-	ctx := context.Background()
-	RegisterCache(ctx, "gocache", NewGoCache)
+	MustRegisterCache(context.Background(), "gocache", NewGoCache)
 }
 
 type GoCacheOptions struct {

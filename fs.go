@@ -5,7 +5,6 @@ import (
 	"bytes"
 	"context"
 	"errors"
-	"github.com/whosonfirst/go-ioutil"
 	"io"
 	_ "log"
 	"net/url"
@@ -14,6 +13,8 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+
+	"github.com/whosonfirst/go-ioutil"
 )
 
 type FSCache struct {
@@ -29,8 +30,7 @@ type FSCache struct {
 }
 
 func init() {
-	ctx := context.Background()
-	RegisterCache(ctx, "fs", NewFSCache)
+	MustRegisterCache(context.Background(), "fs", NewFSCache)
 }
 
 func NewFSCache(ctx context.Context, uri string) (Cache, error) {

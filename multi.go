@@ -18,8 +18,7 @@ type MultiCache struct {
 }
 
 func init() {
-	ctx := context.Background()
-	RegisterCache(ctx, "multi", NewMultiCache)
+	MustRegisterCache(context.Background(), "multi", NewMultiCache)
 }
 
 func NewMultiCache(ctx context.Context, str_uri string) (Cache, error) {

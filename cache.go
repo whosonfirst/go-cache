@@ -2,10 +2,9 @@ package cache
 
 import (
 	"context"
-	"github.com/aaronland/go-roster"
 	"io"
-	_ "log"
-	"net/url"
+
+	"github.com/aaronland/go-roster/v2"
 )
 
 type Cache interface {
@@ -21,59 +20,33 @@ type Cache interface {
 	SizeWithContext(context.Context) int64
 }
 
-type CacheInitializationFunc func(ctx context.Context, uri string) (Cache, error)
+// registry maps URI schemes to Cache initialization functions.
+var registry = roster.NewRegistry[Cache]()
 
-var caches roster.Roster
+// CacheInitializationFunc is a function used to create a Cache from a URI.
+type CacheInitializationFunc = roster.Factory[Cache]
 
-func ensureRoster() error {
+// MustRegisterCache is like RegisterCache but panics if registration fails.
+func MustRegisterCache(ctx context.Context, scheme string, fn CacheInitializationFunc) {
 
-	if caches == nil {
-
-		r, err := roster.NewDefaultRoster()
-
-		if err != nil {
-			return err
-		}
-
-		caches = r
-	}
-
-	return nil
-}
-
-func RegisterCache(ctx context.Context, name string, c CacheInitializationFunc) error {
-
-	err := ensureRoster()
+	err := RegisterCache(ctx, scheme, fn)
 
 	if err != nil {
-		return err
+		panic(err)
 	}
-
-	return caches.Register(ctx, name, c)
 }
 
+// RegisterCache registers 'fn' as the function used to create Cache instances for 'scheme'.
+func RegisterCache(ctx context.Context, scheme string, fn CacheInitializationFunc) error {
+	return registry.Register(ctx, scheme, fn)
+}
+
+// NewCache returns a new Cache for 'uri', using the initialization function registered for its scheme.
 func NewCache(ctx context.Context, uri string) (Cache, error) {
+	return registry.New(ctx, uri)
+}
 
-	u, err := url.Parse(uri)
-
-	if err != nil {
-		return nil, err
-	}
-
-	scheme := u.Scheme
-
-	i, err := caches.Driver(ctx, scheme)
-
-	if err != nil {
-		return nil, err
-	}
-
-	init := i.(CacheInitializationFunc)
-	c, err := init(ctx, uri)
-
-	if err != nil {
-		return nil, err
-	}
-
-	return c, nil
+// Schemes returns the list of registered cache schemes.
+func Schemes() []string {
+	return registry.Schemes(context.Background())
 }
